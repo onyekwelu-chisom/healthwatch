@@ -1,0 +1,5 @@
+[
+  {"name": "example", "url": "https://example.com"},
+  {"name": "httpbin-500", "url": "https://httpbin.org/status/500", "timeout": 3},
+  {"name": "dead-host", "url": "https://this-domain-does-not-exist-12345.com"}
+]
