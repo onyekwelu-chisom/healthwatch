@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from healthwatch import api
+from healthwatch.checker import CheckResult
 
 
 @pytest.fixture
@@ -73,3 +74,36 @@ def test_summary_matches_saved_data(client):
 
 def test_unknown_path_returns_404(client):
     assert client.get("/nope").status_code == 404
+
+
+def fake_check(target):
+    return CheckResult(
+        name=target.name,
+        url=target.url,
+        timestamp="t3",
+        status_code=200,
+        latency_ms=12.3,
+        ok=True,
+        error=None,
+    )
+
+
+def test_post_check_runs_and_saves_result(client, monkeypatch):
+    monkeypatch.setattr(api, "check", fake_check)
+
+    response = client.post("/check", json={"name": "new", "url": "https://new.example"})
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "new"
+    assert response.json()["ok"] is True
+    assert len(client.get("/results").json()) == 3
+
+
+def test_post_check_rejects_non_http_url(client):
+    response = client.post("/check", json={"name": "bad", "url": "file:///etc/passwd"})
+
+    assert response.status_code == 422
+
+
+def test_post_check_rejects_missing_fields(client):
+    assert client.post("/check", json={"name": "x"}).status_code == 422
