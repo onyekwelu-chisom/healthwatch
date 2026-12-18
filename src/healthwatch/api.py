@@ -23,7 +23,7 @@ class CheckRequest(BaseModel):
 @app.get("/health")
 def health() -> dict:
     """Is the API itself alive?"""
-    return {"status": "ok"}
+    return {"status": "ok", "version": "0.1"}
 
 
 @app.get("/results")
